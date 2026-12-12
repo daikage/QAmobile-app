@@ -2,6 +2,7 @@ import React, { useState, useCallback } from 'react';
 import { StyleSheet, View, Text, TouchableOpacity, SafeAreaView, ScrollView, Platform, Alert } from 'react-native';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { Video } from 'expo-av';
+import * as FileSystem from 'expo-file-system';
 import * as MediaLibrary from 'expo-media-library';
 
 import { api } from '../api';
@@ -35,8 +36,9 @@ export default function StudioPreviewScreen() {
           return;
         }
       }
-      // Download then save to library
-      const asset = await MediaLibrary.createAssetAsync(outputUrl);
+      const localPath = `${FileSystem.cacheDirectory}ai_media_${Date.now()}.mp4`;
+      const download = await FileSystem.downloadAsync(outputUrl, localPath);
+      const asset = await MediaLibrary.createAssetAsync(download.uri);
       await MediaLibrary.createAlbumAsync('KYC & AI Media Studio', asset, false);
       setSaved(true);
       Alert.alert('Saved', 'Video saved to your device gallery.');

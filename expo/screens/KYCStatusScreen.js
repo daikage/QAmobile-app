@@ -24,6 +24,7 @@ export default function KYCStatusScreen() {
   const route = useRoute();
   const navigation = useNavigation();
   const [session, setSession] = useState(route.params?.session || null);
+  const sdkToken = route.params?.sdkToken || null;
   const [polling, setPolling] = useState(false);
   const [error, setError] = useState(null);
 
@@ -52,7 +53,16 @@ export default function KYCStatusScreen() {
     return () => clearInterval(interval);
   }, [session, fetchStatus]);
 
-  const handleContinue = () => {
+  const handlePrimaryAction = () => {
+    if (session?.status === 'pending') {
+      setPolling(true);
+      fetchStatus();
+      return;
+    }
+    if (session?.status === 'rejected' || session?.status === 'needs_attention') {
+      navigation.navigate('KYCConsent');
+      return;
+    }
     navigation.replace('Home');
   };
 
@@ -74,6 +84,11 @@ export default function KYCStatusScreen() {
                 {session.provider_reference_id ? 'Reference: ' : 'Applicant: '}
                 {session.provider_reference_id || session.applicant_id || '—'}
               </Text>
+              {sdkToken && (
+                <Text style={styles.subLabel}>
+                  SDK token issued: ready for official Sumsub Mobile SDK launch
+                </Text>
+              )}
               {session.reviewed_at && (
                 <Text style={styles.subLabel}>
                   Reviewed: {new Date(session.reviewed_at).toLocaleString()}
@@ -104,9 +119,15 @@ export default function KYCStatusScreen() {
         )}
 
         <Button
-          title={session?.status === 'pending' ? 'Refresh status' : 'Back to home'}
+          title={
+            session?.status === 'pending'
+              ? 'Refresh status'
+              : session?.status === 'rejected' || session?.status === 'needs_attention'
+                ? 'Retry verification'
+                : 'Back to home'
+          }
           variant="primary"
-          onPress={handleContinue}
+          onPress={handlePrimaryAction}
         />
 
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>

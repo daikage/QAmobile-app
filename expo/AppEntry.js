@@ -27,20 +27,20 @@ function AppNavigator() {
   if (loading) return null;
 
   return (
-    <NavigationContainer independent>
+    <NavigationContainer>
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
           animation: 'fade',
         }}
       >
-        {/* Auth screens — always available */}
-        <Stack.Screen name="Login" component={LoginScreen} />
-        <Stack.Screen name="Register" component={RegisterScreen} />
-
-        {user ? (
+        {!user ? (
           <>
-            {/* App screens — require authentication */}
+            <Stack.Screen name="Login" component={LoginScreen} />
+            <Stack.Screen name="Register" component={RegisterScreen} />
+          </>
+        ) : (
+          <>
             <Stack.Screen name="Home" component={HomeScreen} />
             <Stack.Screen name="KYCConsent" component={KYCConsentScreen} />
             <Stack.Screen name="KYCStatus" component={KYCStatusScreen} />
@@ -52,7 +52,7 @@ function AppNavigator() {
             <Stack.Screen name="Gallery" component={GalleryScreen} />
             <Stack.Screen name="Profile" component={ProfileScreen} />
           </>
-        ) : null}
+        )}
       </Stack.Navigator>
     </NavigationContainer>
   );

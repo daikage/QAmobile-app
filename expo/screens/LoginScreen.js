@@ -21,7 +21,6 @@ export default function LoginScreen() {
     setSubmitting(true);
     try {
       await login(email, password);
-      navigation.replace('Home');
     } catch (e) {
       setError(e.message || 'Login failed. Please try again.');
     } finally {

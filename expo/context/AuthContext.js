@@ -13,7 +13,6 @@ export function AuthProvider({ children }) {
       const data = await api.me();
       setUser(data.user);
     } catch (e) {
-      // No valid session
       setUser(null);
     } finally {
       setLoading(false);
@@ -25,22 +24,26 @@ export function AuthProvider({ children }) {
   }, [restoreSession]);
 
   const login = async (email, password) => {
-    const data = await api.login({ email, password });
+    const data = await api.api.login({ email, password });
     await api.persistToken(data.token);
     setUser(data.user);
     return data;
   };
 
   const register = async (payload) => {
-    const data = await api.register(payload);
+    const data = await api.api.register(payload);
     await api.persistToken(data.token);
     setUser(data.user);
     return data;
   };
 
+  const updateUser = (updatedUser) => {
+    setUser(updatedUser);
+  };
+
   const logout = async () => {
     try {
-      await api.logout();
+      await api.api.logout();
     } catch (e) {
       // ignore network errors during logout
     }
@@ -53,16 +56,13 @@ export function AuthProvider({ children }) {
     loading,
     login,
     register,
+    updateUser,
     logout,
     isAuthenticated: !!user,
     isAdmin: user && user.role === 'admin',
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

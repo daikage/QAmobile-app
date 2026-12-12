@@ -10,11 +10,34 @@ import LoadingSpinner from '../components/LoadingSpinner';
 export default function StudioStatusScreen() {
   const route = useRoute();
   const navigation = useNavigation();
-  const { imageUrl, motionPreset, editScale, editOffsetX, editOffsetY } = route.params || {};
+  const { imageUrl, motionPreset, prompt, consentConfirmed, editScale } = route.params || {};
   const [job, setJob] = useState(null);
   const [polling, setPolling] = useState(false);
   const [error, setError] = useState(null);
   const [submitted, setSubmitted] = useState(false);
+  const intervalRef = React.useRef(null);
+
+  const startPolling = useCallback((jobId) => {
+    if (intervalRef.current) clearInterval(intervalRef.current);
+    intervalRef.current = setInterval(async () => {
+      try {
+        const data = await api.videoJob(jobId);
+        if (data.job) {
+          setJob(data.job);
+          if (data.job.status === 'completed' || data.job.status === 'failed') {
+            clearInterval(intervalRef.current);
+            intervalRef.current = null;
+            setPolling(false);
+            if (data.job.status === 'completed') {
+              navigation.navigate('StudioPreview', { job: data.job });
+            }
+          }
+        }
+      } catch (e) {
+        setError(e.message || 'Failed to check job status.');
+      }
+    }, 4000);
+  }, [navigation]);
 
   const submitJob = useCallback(async () => {
     if (submitted || !imageUrl) {
@@ -26,44 +49,34 @@ export default function StudioStatusScreen() {
     try {
       const data = await api.videoCreateJob({
         image_url: imageUrl,
-        prompt: 'Animate the image with natural motion.',
+        prompt: prompt || 'Animate the image with natural motion.',
         motion_preset: motionPreset,
+        consent_confirmed: consentConfirmed !== false,
       });
       if (data.job) {
         setJob(data.job);
-        startPolling(data.job.id);
+        if (data.job.status === 'completed') {
+          setPolling(false);
+          navigation.navigate('StudioPreview', { job: data.job });
+        } else {
+          startPolling(data.job.id);
+        }
       }
     } catch (e) {
       setError(e.message || 'Failed to start video generation.');
       setPolling(false);
       setSubmitted(false);
     }
-  }, [imageUrl, motionPreset, submitted]);
-
-  const startPolling = useCallback((jobId) => {
-    const interval = setInterval(async () => {
-      try {
-        const data = await api.videoJob(jobId);
-        if (data.job) {
-          setJob(data.job);
-          if (data.job.status === 'completed' || data.job.status === 'failed') {
-            clearInterval(interval);
-            setPolling(false);
-            if (data.job.status === 'completed') {
-              navigation.navigate('StudioPreview', { job: data.job });
-            }
-          }
-        }
-      } catch (e) {
-        setError(e.message || 'Failed to check job status.');
-      }
-    }, 4000);
-    return interval;
-  }, [navigation]);
+  }, [imageUrl, motionPreset, prompt, consentConfirmed, submitted, startPolling, navigation]);
 
   useEffect(() => {
     submitJob();
-    return () => {};
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
   }, [submitJob]);
 
   const statusText = job?.status

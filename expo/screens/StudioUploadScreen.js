@@ -30,7 +30,7 @@ export default function StudioUploadScreen() {
     setError(null);
     try {
       const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+        mediaTypes: ['images'],
         allowsMultipleSelection: false,
         aspect: [4, 3],
         quality: 0.8,

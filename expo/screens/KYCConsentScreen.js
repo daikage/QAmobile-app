@@ -18,9 +18,12 @@ export default function KYCConsentScreen() {
     setError(null);
     setSubmitting(true);
     try {
-      const data = await api.kycSession();
+      const data = await api.kycSession(true);
       setSession(data.session);
-      navigation.navigate('KYCStatus', { session: data.session });
+      navigation.navigate('KYCStatus', {
+        session: data.session,
+        sdkToken: data.sdk_token,
+      });
     } catch (e) {
       setError(e.message || 'Unable to start verification. Please try again.');
     } finally {

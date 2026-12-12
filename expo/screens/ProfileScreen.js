@@ -1,23 +1,40 @@
 import React, { useCallback, useState, useEffect } from 'react';
-import { StyleSheet, View, Text, TouchableOpacity, SafeAreaView, ScrollView, Linking } from 'react-native';
+import { StyleSheet, View, Text, TextInput, TouchableOpacity, SafeAreaView, ScrollView, Linking, Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 import { useAuth } from '../context/AuthContext';
-import { api } from '../api';
+import { api, getApiBaseUrl } from '../api';
 import Button from '../components/Button';
 import Card from '../components/Card';
 import LoadingSpinner from '../components/LoadingSpinner';
 
 export default function ProfileScreen() {
-  const { user, logout } = useAuth();
+  const { user, logout, updateUser } = useAuth();
   const navigation = useNavigation();
   const [kycSession, setKycSession] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [name, setName] = useState(user?.name || '');
+  const [phone, setPhone] = useState(user?.phone || '');
+  const [saving, setSaving] = useState(false);
 
   const handleLogout = useCallback(async () => {
     await logout();
-    navigation.replace('Login');
-  }, [logout, navigation]);
+  }, [logout]);
+
+  const handleSaveProfile = useCallback(async () => {
+    setSaving(true);
+    try {
+      const res = await api.updateProfile({ name: name.trim(), phone: phone.trim() || null });
+      if (res.user) {
+        updateUser(res.user);
+      }
+      Alert.alert('Saved', 'Your profile and contact details were updated.');
+    } catch (e) {
+      Alert.alert('Error', e.message || 'Could not update profile.');
+    } finally {
+      setSaving(false);
+    }
+  }, [name, phone, updateUser]);
 
   useEffect(() => {
     (async () => {
@@ -45,7 +62,9 @@ export default function ProfileScreen() {
 
         <Card style={styles.card}>
           <View style={styles.profileRow}>
-            <View style={styles.avatar}>{user?.name?.charAt(0) || 'U'}</View>
+            <View style={styles.avatar}>
+              <Text style={styles.avatarText}>{(user?.name?.charAt(0) || 'U').toUpperCase()}</Text>
+            </View>
             <View style={styles.profileInfo}>
               <Text style={styles.profileName}>{user?.name}</Text>
               <Text style={styles.profileEmail}>{user?.email}</Text>
@@ -59,6 +78,23 @@ export default function ProfileScreen() {
               <Text style={styles.adminText}>Admin dashboard access</Text>
             </View>
           )}
+          <Text style={styles.inputLabel}>Full name</Text>
+          <TextInput style={styles.input} value={name} onChangeText={setName} />
+          <Text style={styles.inputLabel}>Contact phone</Text>
+          <TextInput
+            style={styles.input}
+            value={phone}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+            placeholder="+1 555 0100"
+          />
+          <Button
+            title={saving ? 'Saving…' : 'Save contact details'}
+            loading={saving}
+            disabled={saving}
+            variant="outline"
+            onPress={handleSaveProfile}
+          />
         </Card>
 
         <Card style={styles.card}>
@@ -100,7 +136,10 @@ export default function ProfileScreen() {
         </Card>
 
         {user?.role === 'admin' && (
-          <TouchableOpacity style={[styles.adminButton, styles.adminButtonActive]} onPress={() => Linking.openURL('http://10.0.2.2:8000/dashboard')}>
+          <TouchableOpacity
+            style={[styles.adminButton, styles.adminButtonActive]}
+            onPress={() => Linking.openURL(getApiBaseUrl().replace(/\/api$/, '/dashboard'))}
+          >
             <Text style={[styles.adminButtonText, styles.adminButtonTextActive]}>Open admin dashboard (web)</Text>
           </TouchableOpacity>
         )}
@@ -255,6 +294,27 @@ const styles = StyleSheet.create({
     color: '#dc2626',
     fontWeight: '600',
     fontSize: 15,
+  },
+  avatarText: {
+    color: '#fff',
+    fontSize: 22,
+    fontWeight: '800',
+  },
+  inputLabel: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#4b5563',
+    marginTop: 10,
+    marginBottom: 4,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: '#d1d5db',
+    borderRadius: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    fontSize: 14,
+    marginBottom: 10,
   },
 });
 

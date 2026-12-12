@@ -10,8 +10,7 @@ export default function HomeScreen() {
 
   const handleLogout = useCallback(async () => {
     await logout();
-    navigation.replace('Login');
-  }, [logout, navigation]);
+  }, [logout]);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -20,9 +19,9 @@ export default function HomeScreen() {
         <Text style={styles.welcomeName}>{user?.name || 'User'}</Text>
       </View>
 
-      <View style={styles.subtitle}>
+      <Text style={styles.subtitle}>
         Choose a service. Media you create is AI-generated and kept separate from identity evidence.
-      </View>
+      </Text>
 
       <View style={styles.grid}>
         <TouchableOpacity
@@ -51,6 +50,14 @@ export default function HomeScreen() {
             Turn an image you own into a short AI-generated video.
           </Text>
           <Text style={styles.featureArrow}>Continue →</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.galleryCard}
+          onPress={() => navigation.navigate('Gallery')}
+        >
+          <Text style={styles.galleryTitle}>🎞️ Media Gallery</Text>
+          <Text style={styles.featureArrow}>Open →</Text>
         </TouchableOpacity>
       </View>
 
@@ -240,5 +247,20 @@ const styles = StyleSheet.create({
     color: '#dc2626',
     fontWeight: '600',
     fontSize: 15,
+  },
+  galleryCard: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  galleryTitle: {
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#111827',
   },
 });

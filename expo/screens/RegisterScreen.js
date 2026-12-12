@@ -12,6 +12,7 @@ export default function RegisterScreen() {
   const navigation = useNavigation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState(null);
@@ -25,8 +26,13 @@ export default function RegisterScreen() {
     }
     setSubmitting(true);
     try {
-      await register({ name, email, password, password_confirmation: confirmPassword });
-      navigation.replace('Home');
+      await register({
+        name,
+        email,
+        phone: phone.trim() || null,
+        password,
+        password_confirmation: confirmPassword,
+      });
     } catch (e) {
       setError(e.message || 'Registration failed. Please try again.');
     } finally {
@@ -59,6 +65,13 @@ export default function RegisterScreen() {
             keyboardType="email-address"
             placeholder="you@example.com"
             autoCapitalize="none"
+          />
+          <Input
+            label="Phone (optional)"
+            value={phone}
+            onChangeText={setPhone}
+            keyboardType="phone-pad"
+            placeholder="+1 555 0100"
           />
           <Input
             label="Password"

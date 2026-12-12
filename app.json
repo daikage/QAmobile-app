@@ -10,9 +10,9 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.qastudio.mobile",
       "infoPlist": {
-        "NSCameraUsageDescription": "KYC & AI Media Studio uses the camera to capture identity documents and source images for AI video generation."
-      },
-      "NSPhotoLibraryUsageDescription": "KYC & AI Media Studio needs access to your photo library to select source images and save generated videos."
+        "NSCameraUsageDescription": "KYC & AI Media Studio uses the camera to capture identity verification photos and authorized media.",
+        "NSPhotoLibraryUsageDescription": "KYC & AI Media Studio needs access to your photo library to select authorized source images and save generated videos."
+      }
     },
     "android": {
       "package": "com.qastudio.mobile",
@@ -30,13 +30,28 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Allow KYC & AI Media Studio to access your camera for identity verification and image capture."
+          "cameraPermission": "Allow KYC & AI Media Studio to access your camera for identity verification."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow KYC & AI Media Studio to access your photos to select images you own or have permission to animate."
+        }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow KYC & AI Media Studio to save AI-generated videos to your gallery.",
+          "savePhotosPermission": "Allow KYC & AI Media Studio to save AI-generated videos to your gallery."
         }
       ],
       "expo-asset"
     ],
     "extra": {
-      "eas": {}
+      "eas": {
+        "projectId": "5a9d7de0-6494-4b9f-85bd-15c8c7f56df8"
+      }
     },
     "owner": "daikagesystems"
   }

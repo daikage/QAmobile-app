@@ -1,20 +1,29 @@
+import { Platform } from 'react-native';
+
 /**
  * API client for KYC & AI Media Studio.
- *
- * Backend base URL. When running on the Android emulator, `localhost` refers
- * to the emulator itself, so use 10.0.2.2 to reach the host machine. Override
- * with the API_BASE_URL environment variable when building with EAS.
  */
-const API_BASE_URL =
-  process.env.API_BASE_URL || 'http://10.0.2.2:8000/api';
+const DEFAULT_BASE_URL =
+  process.env.EXPO_PUBLIC_API_URL ||
+  process.env.API_BASE_URL ||
+  (Platform.OS === 'android'
+    ? 'http://10.0.2.2:8000/api'
+    : 'http://localhost:8000/api');
+
+let apiBaseUrl = DEFAULT_BASE_URL.replace(/\/+$/, '');
+
+export function getApiBaseUrl() {
+  return apiBaseUrl;
+}
+
+export function setApiBaseUrl(url) {
+  apiBaseUrl = String(url || DEFAULT_BASE_URL).replace(/\/+$/, '');
+}
 
 const TOKEN_KEY = 'kyc_ai_media_token';
 
 let authToken = null;
 
-/**
- * Load the persisted token from AsyncStorage.
- */
 export async function loadStoredToken() {
   try {
     const AsyncStorage = (await import('@react-native-async-storage/async-storage')).default;
@@ -23,7 +32,6 @@ export async function loadStoredToken() {
       authToken = stored;
     }
   } catch (e) {
-    // AsyncStorage unavailable; continue without persisted token
     console.warn('AsyncStorage unavailable', e);
   }
   return authToken;
@@ -58,10 +66,11 @@ export async function persistToken(token) {
 }
 
 async function request(path, options = {}) {
-  const url = `${API_BASE_URL}${path}`;
+  const url = `${apiBaseUrl}${path}`;
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
   const headers = {
     Accept: 'application/json',
-    'Content-Type': 'application/json',
+    ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
     ...(options.headers || {}),
   };
   if (authToken) {
@@ -82,7 +91,11 @@ async function request(path, options = {}) {
   }
 
   if (!response.ok) {
-    const error = new Error(data && data.error ? data.error : 'Request failed');
+    const message =
+      (data && (data.error || data.message)) ||
+      (data && data.errors ? Object.values(data.errors).flat()[0] : null) ||
+      'Request failed';
+    const error = new Error(message);
     error.status = response.status;
     error.data = data;
     throw error;
@@ -92,40 +105,44 @@ async function request(path, options = {}) {
 }
 
 export const api = {
-  register: (payload) => request('/auth/register', {
-    method: 'POST', body: JSON.stringify(payload),
-  }),
-  login: (payload) => request('/auth/login', {
-    method: 'POST', body: JSON.stringify(payload),
-  }),
+  register: (payload) =>
+    request('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  login: (payload) =>
+    request('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   logout: () => request('/auth/logout', { method: 'POST' }),
   me: () => request('/auth/me'),
+  updateProfile: (payload) =>
+    request('/auth/profile', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
 
-  kycSession: () => request('/kyc/session', { method: 'POST' }),
+  kycSession: (consentConfirmed = true) =>
+    request('/kyc/session', {
+      method: 'POST',
+      body: JSON.stringify({ consent_confirmed: consentConfirmed }),
+    }),
   kycStatus: () => request('/kyc/status'),
 
-  videoUpload: (formData) => request('/video/upload', {
-    method: 'POST',
-    headers: { Accept: 'application/json' }, // no Content-Type; fetch sets multipart boundary
-    body: formData,
-  }),
-  videoCreateJob: (payload) => request('/video/jobs', {
-    method: 'POST', body: JSON.stringify(payload),
-  }),
+  videoUpload: (formData) =>
+    request('/video/upload', {
+      method: 'POST',
+      body: formData,
+    }),
+  videoCreateJob: (payload) =>
+    request('/video/jobs', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
   videoJobs: () => request('/video/jobs'),
   videoJob: (id) => request(`/video/jobs/${id}`),
   videoGallery: () => request('/video/gallery'),
-
-  adminUsers: () => request('/admin/users'),
-  adminVerifications: (params) => {
-    const qs = new URLSearchParams(params || {}).toString();
-    return request(`/admin/verifications${qs ? '?' + qs : ''}`);
-  },
-  adminVideoJobs: (params) => {
-    const qs = new URLSearchParams(params || {}).toString();
-    return request(`/admin/video-jobs${qs ? '?' + qs : ''}`);
-  },
-  adminStats: () => request('/admin/stats'),
 };
 
-export { API_BASE_URL };
+export const API_BASE_URL = DEFAULT_BASE_URL;

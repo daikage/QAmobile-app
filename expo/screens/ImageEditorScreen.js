@@ -9,6 +9,7 @@ import {
   PanResponder,
   Image,
   Dimensions,
+  TextInput,
 } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
 
@@ -31,36 +32,41 @@ export default function ImageEditorScreen() {
   const [scale, setScale] = useState(1);
   const [offsetX, setOffsetX] = useState(0);
   const [offsetY, setOffsetY] = useState(0);
+  const [prompt, setPrompt] = useState('');
+  const [permissionConfirmed, setPermissionConfirmed] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState(null);
+
+  const offsetRef = useRef({ x: 0, y: 0 });
+  const dragStartRef = useRef({ x: 0, y: 0 });
+  const scaleRef = useRef(1);
+  scaleRef.current = scale;
 
   const panResponder = useRef(
     PanResponder.create({
       onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: (_, gestureState) => {
-        return Math.abs(gestureState.dx) > 5 || Math.abs(gestureState.dy) > 5;
+        return Math.abs(gestureState.dx) > 4 || Math.abs(gestureState.dy) > 4;
+      },
+      onPanResponderGrant: () => {
+        dragStartRef.current = { ...offsetRef.current };
       },
       onPanResponderMove: (_, gestureState) => {
-        setOffsetX((prev) => prev + gestureState.dx);
-        setOffsetY((prev) => prev + gestureState.dy);
-      },
-      onPanResponderRelease: (_, gestureState) => {
-        setOffsetX((prevX) => {
-          const nextX = prevX + gestureState.dx;
-          const maxX = ((scale - 1) * SCREEN_WIDTH) / 2;
-          return Math.max(-maxX, Math.min(maxX, nextX));
-        });
-        setOffsetY((prevY) => {
-          const nextY = prevY + gestureState.dy;
-          const maxY = ((scale - 1) * EDITOR_AREA_HEIGHT) / 2;
-          return Math.max(-maxY, Math.min(maxY, nextY));
-        });
+        const s = scaleRef.current;
+        const maxX = Math.max(0, ((s - 1) * SCREEN_WIDTH) / 2);
+        const maxY = Math.max(0, ((s - 1) * EDITOR_AREA_HEIGHT) / 2);
+        const nextX = Math.max(-maxX, Math.min(maxX, dragStartRef.current.x + gestureState.dx));
+        const nextY = Math.max(-maxY, Math.min(maxY, dragStartRef.current.y + gestureState.dy));
+        offsetRef.current = { x: nextX, y: nextY };
+        setOffsetX(nextX);
+        setOffsetY(nextY);
       },
     })
   ).current;
 
   const resetPosition = useCallback(() => {
     setScale(1);
+    offsetRef.current = { x: 0, y: 0 };
     setOffsetX(0);
     setOffsetY(0);
   }, []);
@@ -68,6 +74,10 @@ export default function ImageEditorScreen() {
   const confirmAndUpload = useCallback(async () => {
     if (!imageUri) {
       setError('No image to process.');
+      return;
+    }
+    if (!permissionConfirmed) {
+      setError('Please confirm you own or have permission to use this image.');
       return;
     }
     setError(null);
@@ -83,6 +93,8 @@ export default function ImageEditorScreen() {
       navigation.navigate('StudioStatus', {
         imageUrl: data.image_url,
         motionPreset,
+        prompt: prompt.trim() || 'Animate the image with subtle natural motion.',
+        consentConfirmed: true,
         sourceImagePath: data.image_path,
         editScale: scale,
         editOffsetX: offsetX,
@@ -93,7 +105,7 @@ export default function ImageEditorScreen() {
     } finally {
       setUploading(false);
     }
-  }, [imageUri, motionPreset, scale, offsetX, offsetY]);
+  }, [imageUri, motionPreset, prompt, permissionConfirmed, scale, offsetX, offsetY, navigation]);
 
   useEffect(() => {
     if (scale === 1) {
@@ -149,18 +161,34 @@ export default function ImageEditorScreen() {
 
         {error && <Text style={styles.error}>{error}</Text>}
 
-        <View style={styles.permissionCard}>
-          <TouchableOpacity style={[styles.checkbox, styles.checkboxChecked]} onPress={() => {}}>
-            <Text style={styles.checkIcon}>✓</Text>
-          </TouchableOpacity>
+        <Card style={styles.card}>
+          <Text style={styles.promptLabel}>Animation prompt (short description)</Text>
+          <TextInput
+            style={styles.promptInput}
+            value={prompt}
+            onChangeText={setPrompt}
+            placeholder="e.g. Subtle breeze moving leaves and gentle camera zoom"
+            maxLength={300}
+            multiline
+          />
+        </Card>
+
+        <TouchableOpacity
+          style={styles.permissionCard}
+          onPress={() => setPermissionConfirmed((prev) => !prev)}
+          activeOpacity={0.8}
+        >
+          <View style={[styles.checkbox, permissionConfirmed && styles.checkboxChecked]}>
+            <Text style={styles.checkIcon}>{permissionConfirmed ? '✓' : ''}</Text>
+          </View>
           <Text style={styles.permissionText}>
             I confirm I own this image or have permission to use it.
           </Text>
-        </View>
+        </TouchableOpacity>
 
         <Button
-          title="Continue to animation"
-          disabled={uploading}
+          title="Generate AI Video"
+          disabled={uploading || !permissionConfirmed}
           loading={uploading}
           variant="primary"
           onPress={confirmAndUpload}
@@ -295,5 +323,20 @@ const styles = StyleSheet.create({
     color: '#1a3c5a',
     fontWeight: '600',
     fontSize: 14,
+  },
+  promptLabel: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#374151',
+    marginBottom: 6,
+  },
+  promptInput: {
+    borderWidth: 1,
+    borderColor: '#d1d5db',
+    borderRadius: 8,
+    padding: 10,
+    fontSize: 14,
+    minHeight: 64,
+    textAlignVertical: 'top',
   },
 });
