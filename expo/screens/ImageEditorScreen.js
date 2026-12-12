@@ -17,7 +17,7 @@ import Button from '../components/Button';
 import Card from '../components/Card';
 import LoadingSpinner from '../components/LoadingSpinner';
 
-const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
+const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const EDITOR_AREA_HEIGHT = 320;
 const MIN_SCALE = 0.5;
 const MAX_SCALE = 4;
@@ -65,14 +65,6 @@ export default function ImageEditorScreen() {
     setOffsetY(0);
   }, []);
 
-  const zoomIn = useCallback(() => {
-    setScale((prevScale) => Math.min(prevScale + SCALE_STEP, MAX_SCALE));
-  }, []);
-
-  const zoomOut = useCallback(() => {
-    setScale((prevScale) => Math.max(prevScale - SCALE_STEP, MIN_SCALE));
-  }, []);
-
   const confirmAndUpload = useCallback(async () => {
     if (!imageUri) {
       setError('No image to process.');
@@ -86,6 +78,15 @@ export default function ImageEditorScreen() {
         uri: imageUri,
         type: 'image/jpeg',
         name: 'upload.jpg',
+      });
+      const data = await api.videoUpload(formData);
+      navigation.navigate('StudioStatus', {
+        imageUrl: data.image_url,
+        motionPreset,
+        sourceImagePath: data.image_path,
+        editScale: scale,
+        editOffsetX: offsetX,
+        editOffsetY: offsetY,
       });
     } catch (e) {
       setError(e.message || 'Upload failed. Please try again.');
@@ -101,6 +102,14 @@ export default function ImageEditorScreen() {
     }
   }, [scale]);
 
+  const zoomOut = useCallback(() => {
+    setScale((prevScale) => Math.max(prevScale - SCALE_STEP, MIN_SCALE));
+  }, []);
+
+  const zoomIn = useCallback(() => {
+    setScale((prevScale) => Math.min(prevScale + SCALE_STEP, MAX_SCALE));
+  }, []);
+
   return (
     <SafeAreaView style={styles.container}>
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
@@ -112,28 +121,18 @@ export default function ImageEditorScreen() {
         </View>
 
         <Card style={styles.card}>
-          <View
-            style={styles.editorContainer}
-            {...panResponder.panHandlers}
-          >
+          <View style={styles.editorContainer} {...panResponder.panHandlers}>
             <View
               style={[
                 styles.imageWrapper,
                 {
                   width: SCREEN_WIDTH * scale,
                   height: EDITOR_AREA_HEIGHT * scale,
-                  transform: [
-                    { translateX: offsetX },
-                    { translateY: offsetY },
-                  ],
+                  transform: [{ translateX: offsetX }, { translateY: offsetY }],
                 },
               ]}
             >
-              <Image
-                source={{ uri: imageUri }}
-                style={styles.editorImage}
-                resizeMode="cover"
-              />
+              <Image source={{ uri: imageUri }} style={styles.editorImage} resizeMode="cover" />
             </View>
           </View>
 
@@ -151,10 +150,7 @@ export default function ImageEditorScreen() {
         {error && <Text style={styles.error}>{error}</Text>}
 
         <View style={styles.permissionCard}>
-          <TouchableOpacity
-            style={[styles.checkbox, styles.checkboxChecked]}
-            onPress={() => {}}
-          >
+          <TouchableOpacity style={[styles.checkbox, styles.checkboxChecked]} onPress={() => {}}>
             <Text style={styles.checkIcon}>✓</Text>
           </TouchableOpacity>
           <Text style={styles.permissionText}>
@@ -301,27 +297,3 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
 });
-
-
-      const data = await api.videoUpload(formData);
-      navigation.navigate('StudioStatus', {
-        imageUrl: data.image_url,
-        motionPreset,
-        sourceImagePath: data.image_path,
-        editScale: scale,
-        editOffsetX: offsetX,
-        editOffsetY: offsetY,
-      });
-    } catch (e) {
-      setError(e.message || 'Upload failed. Please try again.');
-    } finally {
-      setUploading(false);
-    }
-  }, [imageUri, motionPreset, scale, offsetX, offsetY]);
-
-  useEffect(() => {
-    if (scale === 1) {
-      setOffsetX(0);
-      setOffsetY(0);
-    }
-  }, [scale]);
