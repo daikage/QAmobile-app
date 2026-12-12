@@ -36,9 +36,7 @@
       "expo-asset"
     ],
     "extra": {
-      "eas": {
-        "projectId": "5a9d7de0-6494-4b9f-85bd-15c8c7f56df8"
-      }
+      "eas": {}
     },
     "owner": "daikagesystems"
   }
