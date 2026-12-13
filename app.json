@@ -8,6 +8,7 @@
     "newArchEnabled": false,
     "ios": {
       "supportsTablet": true,
+      "buildNumber": "1",
       "bundleIdentifier": "com.qastudio.mobile",
       "infoPlist": {
         "NSCameraUsageDescription": "KYC & AI Media Studio uses the camera to capture identity verification photos and authorized media.",
@@ -16,10 +17,9 @@
     },
     "android": {
       "package": "com.qastudio.mobile",
+      "versionCode": 1,
       "permissions": [
         "android.permission.CAMERA",
-        "android.permission.READ_EXTERNAL_STORAGE",
-        "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.INTERNET"
       ]
     },
