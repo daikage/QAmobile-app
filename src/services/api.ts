@@ -158,7 +158,7 @@ export async function getFixtureTemplates(): Promise<Record<string, string>> {
 export async function generateQaFixture(params: {
   id: string;
   name: string;
-  type: 'verification' | 'id_card' | 'drivers_license' | 'document';
+  type: 'verification' | 'id_card' | 'drivers_license' | 'passport_id' | 'document';
   dob?: string;
   detail?: string;
   format?: 'svg' | 'png' | 'jpeg';

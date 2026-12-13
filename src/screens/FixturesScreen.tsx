@@ -14,11 +14,12 @@ import {
   FixtureItem,
 } from '../services/api';
 
-type FixtureType = 'id_card' | 'drivers_license' | 'document' | 'verification';
+type FixtureType = 'id_card' | 'drivers_license' | 'passport_id' | 'document' | 'verification';
 
 const TEMPLATE_OPTIONS: { key: FixtureType; label: string }[] = [
   { key: 'id_card', label: 'QA ID Card' },
   { key: 'drivers_license', label: 'QA Driver License' },
+  { key: 'passport_id', label: 'QA Passport ID' },
   { key: 'document', label: 'QA Document' },
   { key: 'verification', label: 'QA Card' },
 ];
