@@ -1,4 +1,5 @@
 import 'react-native-gesture-handler';
+import registerRootComponent from 'expo/src/launch/registerRootComponent';
 import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StatusBar, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -178,3 +179,5 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
 });
+
+registerRootComponent(App);
