@@ -108,7 +108,7 @@ export default function StudioStatusScreen() {
               Image position: zoom {Math.round(editScale * 100)}%
             </Text>
           )}
-          {error && <Text style={styles.error}>{error}</Text>}
+          {Boolean(error) && <Text style={styles.error}>{error}</Text>}
         </Card>
 
         {job?.status === 'failed' && (

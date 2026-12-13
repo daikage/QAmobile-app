@@ -65,7 +65,7 @@ export default function StudioUploadScreen() {
           </TouchableOpacity>
         </Card>
 
-        {error && <Text style={styles.error}>{error}</Text>}
+        {Boolean(error) && <Text style={styles.error}>{error}</Text>}
 
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <Text style={styles.backText}>← Back</Text>

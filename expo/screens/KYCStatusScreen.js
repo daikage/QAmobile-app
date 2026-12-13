@@ -96,8 +96,8 @@ export default function KYCStatusScreen() {
               )}
             </>
           )}
-          {polling && <LoadingSpinner message="Checking status…" centered={false} />}
-          {error && <Text style={styles.error}>{error}</Text>}
+          {Boolean(polling) && <LoadingSpinner message="Checking status…" centered={false} />}
+          {Boolean(error) && <Text style={styles.error}>{error}</Text>}
         </Card>
 
         {session?.status === 'approved' && (

@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View, ActivityIndicator } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, ActivityIndicator } from 'react-native';
 
 export default function Button({
   title,
@@ -9,24 +9,25 @@ export default function Button({
   variant = 'primary',
   style,
 }) {
+  const isPrimary = variant === 'primary';
   const base = [
     styles.container,
-    variant === 'primary' ? styles.primary : styles.outline,
-    disabled && styles.disabled,
+    isPrimary ? styles.primary : styles.outline,
+    disabled && (isPrimary ? styles.disabledPrimary : styles.disabledOutline),
+    style,
   ];
-  if (style) base.push(style);
 
   if (loading) {
     return (
       <TouchableOpacity style={[base, styles.loadingContainer]} disabled>
-        <ActivityIndicator size="small" color="#fff" />
+        <ActivityIndicator size="small" color={isPrimary ? '#fff' : '#1a3c5a'} />
       </TouchableOpacity>
     );
   }
 
   return (
     <TouchableOpacity style={base} onPress={onPress} disabled={disabled}>
-      <Text style={[styles.text, variant === 'primary' ? styles.primaryText : styles.outlineText]}>
+      <Text style={[styles.text, isPrimary ? styles.primaryText : styles.outlineText]}>
         {title}
       </Text>
     </TouchableOpacity>
@@ -37,8 +38,13 @@ const styles = StyleSheet.create({
   container: {
     borderRadius: 10,
     paddingVertical: 14,
+    paddingHorizontal: 16,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  text: {
+    fontWeight: '600',
+    fontSize: 15,
   },
   primary: {
     backgroundColor: '#1a3c5a',
@@ -58,11 +64,15 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     fontSize: 15,
   },
-  disabled: {
+  disabledPrimary: {
     opacity: 0.5,
-    backgroundColor: variant === 'primary' ? '#9fb3c8' : 'transparent',
+    backgroundColor: '#9fb3c8',
+  },
+  disabledOutline: {
+    opacity: 0.5,
+    backgroundColor: 'transparent',
   },
   loadingContainer: {
-    backgroundColor: '#9fb3c8',
+    opacity: 0.7,
   },
 });

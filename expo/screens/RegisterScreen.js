@@ -87,7 +87,7 @@ export default function RegisterScreen() {
             secureTextEntry
             placeholder="••••••••"
           />
-          {error && <Text style={styles.error}>{error}</Text>}
+          {Boolean(error) && <Text style={styles.error}>{error}</Text>}
           <Button
             title="Create account"
             disabled={submitting}

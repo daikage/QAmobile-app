@@ -89,7 +89,7 @@ export default function GalleryScreen() {
           </View>
         )}
 
-        {error && <Text style={styles.error}>{error}</Text>}
+        {Boolean(error) && <Text style={styles.error}>{error}</Text>}
 
         <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
           <Text style={styles.backText}>← Back to home</Text>

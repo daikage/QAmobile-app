@@ -46,7 +46,8 @@
           "savePhotosPermission": "Allow KYC & AI Media Studio to save AI-generated videos to your gallery."
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      "./plugins/withCleartextTraffic"
     ],
     "extra": {
       "eas": {

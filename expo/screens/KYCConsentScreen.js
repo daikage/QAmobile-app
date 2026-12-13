@@ -71,7 +71,7 @@ export default function KYCConsentScreen() {
           </View>
         </Card>
 
-        {error && <Text style={styles.error}>{error}</Text>}
+        {Boolean(error) && <Text style={styles.error}>{error}</Text>}
 
         {session ? (
           <View style={styles.sessionBox}>

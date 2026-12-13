@@ -13,22 +13,21 @@ export default function Input({
 }) {
   return (
     <View style={styles.wrapper}>
-      {label && (
-        <Text style={styles.label}>{label}</Text>
-      )}
+      {Boolean(label) && <Text style={styles.label}>{label}</Text>}
       <TextInput
         style={[
           styles.input,
-          error && styles.errorInput,
+          Boolean(error) && styles.errorInput,
         ]}
         value={value || ''}
         onChangeText={onChangeText}
         secureTextEntry={secureTextEntry}
         keyboardType={keyboardType}
         placeholder={placeholder}
+        placeholderTextColor="#9ca3af"
         {...props}
       />
-      {error && <Text style={styles.errorText}>{error}</Text>}
+      {Boolean(error) && <Text style={styles.errorText}>{error}</Text>}
     </View>
   );
 }

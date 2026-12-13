@@ -3,6 +3,7 @@ import { StyleSheet, View, Text, TouchableOpacity, KeyboardAvoidingView, ScrollV
 import { useNavigation } from '@react-navigation/native';
 
 import { useAuth } from '../context/AuthContext';
+import { getApiBaseUrl, persistApiBaseUrl } from '../api';
 import Button from '../components/Button';
 import Input from '../components/Input';
 import Card from '../components/Card';
@@ -13,6 +14,8 @@ export default function LoginScreen() {
   const navigation = useNavigation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [serverUrl, setServerUrl] = useState(getApiBaseUrl());
+  const [showServerConfig, setShowServerConfig] = useState(false);
   const [error, setError] = useState(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -20,6 +23,7 @@ export default function LoginScreen() {
     setError(null);
     setSubmitting(true);
     try {
+      await persistApiBaseUrl(serverUrl);
       await login(email, password);
     } catch (e) {
       setError(e.message || 'Login failed. Please try again.');
@@ -56,13 +60,30 @@ export default function LoginScreen() {
             secureTextEntry
             placeholder="••••••••"
           />
-          {error && <Text style={styles.error}>{error}</Text>}
+          {Boolean(error) && <Text style={styles.error}>{error}</Text>}
           <Button
             title="Sign in"
             disabled={submitting}
             loading={submitting}
             onPress={handleLogin}
           />
+          <TouchableOpacity
+            style={styles.serverToggle}
+            onPress={() => setShowServerConfig((v) => !v)}
+          >
+            <Text style={styles.serverToggleText}>
+              {showServerConfig ? 'Hide Server URL' : 'Configure Backend Server URL'}
+            </Text>
+          </TouchableOpacity>
+          {showServerConfig && (
+            <Input
+              label="Backend API URL (use LAN IP on physical phone)"
+              value={serverUrl}
+              onChangeText={setServerUrl}
+              placeholder="http://192.168.1.100:8000/api"
+              autoCapitalize="none"
+            />
+          )}
         </Card>
 
         <View style={styles.footer}>
@@ -139,5 +160,14 @@ const styles = StyleSheet.create({
     color: '#1a3c5a',
     fontWeight: '600',
     fontSize: 14,
+  },
+  serverToggle: {
+    marginTop: 14,
+    alignItems: 'center',
+  },
+  serverToggleText: {
+    color: '#6b7280',
+    fontSize: 13,
+    textDecorationLine: 'underline',
   },
 });

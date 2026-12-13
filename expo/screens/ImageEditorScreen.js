@@ -159,7 +159,7 @@ export default function ImageEditorScreen() {
           </View>
         </Card>
 
-        {error && <Text style={styles.error}>{error}</Text>}
+        {Boolean(error) && <Text style={styles.error}>{error}</Text>}
 
         <Card style={styles.card}>
           <Text style={styles.promptLabel}>Animation prompt (short description)</Text>

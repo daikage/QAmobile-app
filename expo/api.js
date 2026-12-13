@@ -12,6 +12,9 @@ const DEFAULT_BASE_URL =
 
 let apiBaseUrl = DEFAULT_BASE_URL.replace(/\/+$/, '');
 
+const API_URL_KEY = 'kyc_ai_media_api_url';
+const TOKEN_KEY = 'kyc_ai_media_token';
+
 export function getApiBaseUrl() {
   return apiBaseUrl;
 }
@@ -20,7 +23,30 @@ export function setApiBaseUrl(url) {
   apiBaseUrl = String(url || DEFAULT_BASE_URL).replace(/\/+$/, '');
 }
 
-const TOKEN_KEY = 'kyc_ai_media_token';
+export async function loadStoredApiBaseUrl() {
+  try {
+    const AsyncStorage = (await import('@react-native-async-storage/async-storage')).default;
+    const stored = await AsyncStorage.getItem(API_URL_KEY);
+    if (stored) {
+      apiBaseUrl = stored.replace(/\/+$/, '');
+    }
+  } catch (e) {
+    // ignore
+  }
+  return apiBaseUrl;
+}
+
+export async function persistApiBaseUrl(url) {
+  const clean = String(url || DEFAULT_BASE_URL).trim().replace(/\/+$/, '');
+  apiBaseUrl = clean;
+  try {
+    const AsyncStorage = (await import('@react-native-async-storage/async-storage')).default;
+    await AsyncStorage.setItem(API_URL_KEY, clean);
+  } catch (e) {
+    // ignore
+  }
+  return apiBaseUrl;
+}
 
 let authToken = null;
 
